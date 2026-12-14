@@ -527,12 +527,16 @@ function MatrixCanvas() {
     buildGrid();
     window.addEventListener('resize', buildGrid);
 
+    let spotlightEl = null;
     const onMouseMove = (e) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
       mouse.active = true;
-      document.documentElement.style.setProperty('--spot-x', `${e.clientX}px`);
-      document.documentElement.style.setProperty('--spot-y', `${e.clientY}px`);
+      if (!spotlightEl) spotlightEl = document.querySelector('.mouse-spotlight-overlay');
+      if (spotlightEl) {
+        spotlightEl.style.setProperty('--spot-x', `${e.clientX}px`);
+        spotlightEl.style.setProperty('--spot-y', `${e.clientY}px`);
+      }
 
       // Only update the single hovered .glow-card to avoid layout thrashing
       const hoveredCard = e.target && e.target.closest ? e.target.closest('.glow-card') : null;
@@ -817,7 +821,7 @@ function VideoReelPreview({ src, isPlaying }) {
       muted
       loop
       playsInline
-      preload="metadata"
+      preload=${isPlaying ? 'auto' : 'none'}
       className="video-preview-canvas"
       style=${{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
     />

@@ -297,9 +297,7 @@ canvas {
   align-items: center;
   gap: 0.4rem;
   padding: 0.45rem 0.65rem;
-  background: rgba(12, 12, 16, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(10, 10, 14, 0.94);
   border: 1px solid rgba(236, 234, 226, 0.12);
   border-radius: var(--radius-pill);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
@@ -404,8 +402,7 @@ canvas {
   align-items: center;
   gap: 0.5rem;
   padding: 0.55rem 1.05rem;
-  background: rgba(12, 12, 16, 0.78);
-  backdrop-filter: blur(18px);
+  background: rgba(10, 10, 14, 0.94);
   border: 1px solid rgba(236, 234, 226, 0.12);
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
@@ -860,6 +857,7 @@ canvas {
   display: flex;
   gap: 2.5rem;
   width: max-content;
+  will-change: transform;
   animation: marqueeScroll 28s linear infinite;
 }
 
@@ -1499,8 +1497,7 @@ canvas {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: rgba(14, 14, 18, 0.88);
-  backdrop-filter: blur(14px);
+  background: rgba(12, 12, 16, 0.94);
   border: 1.5px solid var(--cream);
   color: var(--cream);
   font-size: 1.5rem;
