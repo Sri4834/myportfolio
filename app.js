@@ -15,17 +15,14 @@ if ('scrollRestoration' in history) {
 }
 window.scrollTo(0, 0);
 
-// Content & Canvas Protection: disable right-click, drag-save, and Ctrl/Alt/Shift shortcuts
-document.addEventListener('contextmenu', (e) => e.preventDefault());
-document.addEventListener('dragstart', (e) => {
+// Content & Canvas Protection: disable right-click and drag-save on images & background canvas
+document.addEventListener('contextmenu', (e) => {
   if (e.target && (e.target.tagName === 'IMG' || e.target.tagName === 'CANVAS')) {
     e.preventDefault();
   }
 });
-document.addEventListener('keydown', (e) => {
-  const tag = e.target && e.target.tagName;
-  const isInput = tag === 'INPUT' || tag === 'TEXTAREA';
-  if (e.key === 'F12' || e.ctrlKey || e.altKey || e.metaKey || (e.shiftKey && !isInput)) {
+document.addEventListener('dragstart', (e) => {
+  if (e.target && (e.target.tagName === 'IMG' || e.target.tagName === 'CANVAS')) {
     e.preventDefault();
   }
 });
@@ -222,17 +219,17 @@ const TECH_CAREER_DATA = [
     id: 'proj-clickguard',
     badge: 'SECURITY PROJECT • 02',
     title: 'Click Guard AI',
-    subtitle: 'Real-Time Anti-Phishing Chrome Extension',
-    desc: 'AI-powered browser security extension that inspects URLs and page heuristics in real time to block phishing.',
+    subtitle: 'Real-Time Malicious URL Guard Extension',
+    desc: 'AI-powered browser extension that scores URLs and link heuristics in real time to warn against deceptive sites.',
     metrics: [
       { label: 'Platform', value: 'Chrome Ext' },
       { label: 'Language', value: 'JavaScript' },
       { label: 'Engine', value: 'AI Heuristics' },
-      { label: 'Domain', value: 'Web Security' }
+      { label: 'Domain', value: 'Web Safety' }
     ],
     highlights: [
-      'Detects homograph attacks, suspicious redirects, and credential-harvesting forms.',
-      'Zero-latency URL scoring before page interaction.'
+      'Detects homograph lookalike domains and suspicious redirect chains.',
+      'Zero-latency URL safety scoring before page navigation.'
     ],
     glow: 'rgba(255, 46, 76, 0.9)'
   },
@@ -504,41 +501,69 @@ function MatrixCanvas() {
     let ripples = [];
     let mouse = { x: -9999, y: -9999, active: false };
     let animId = null;
-    let frame = 0;
-    let lastTime = 0;
+    let needsDraw = true;
+    const bgCanvas = document.createElement('canvas');
+    const bgCtx = bgCanvas.getContext('2d');
 
     function buildGrid() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = w;
+      canvas.height = h;
+      bgCanvas.width = w;
+      bgCanvas.height = h;
 
-      cols = Math.ceil(window.innerWidth / cellW) + 1;
-      rows = Math.ceil(window.innerHeight / cellH) + 1;
+      cols = Math.ceil(w / cellW) + 1;
+      rows = Math.ceil(h / cellH) + 1;
       grid = new Array(cols * rows);
-      for (let i = 0; i < grid.length; i++) {
-        grid[i] = {
-          ch: chars[(Math.random() * chars.length) | 0],
-          baseAlpha: 0.03 + Math.random() * 0.06,
-          phase: Math.random() * Math.PI * 2
-        };
+
+      bgCtx.clearRect(0, 0, w, h);
+      bgCtx.font = '500 12px "JetBrains Mono", monospace';
+      bgCtx.textBaseline = 'middle';
+
+      for (let row = 0; row < rows; row++) {
+        const y = row * cellH + cellH * 0.5;
+        const topFactor = Math.max(0, 1 - y / (h * 0.65));
+        for (let col = 0; col < cols; col++) {
+          const idx = row * cols + col;
+          const ch = chars[(Math.random() * chars.length) | 0];
+          const baseAlpha = 0.03 + Math.random() * 0.055;
+          grid[idx] = { ch, baseAlpha };
+          const x = col * cellW + cellW * 0.5;
+          if (topFactor > 0.25) {
+            bgCtx.fillStyle = `rgba(220, 65, 80, ${(baseAlpha * (1 + topFactor * 0.8)).toFixed(3)})`;
+          } else {
+            bgCtx.fillStyle = `rgba(236, 234, 226, ${baseAlpha.toFixed(3)})`;
+          }
+          bgCtx.fillText(ch, x, y);
+        }
       }
+      needsDraw = true;
     }
 
     buildGrid();
     window.addEventListener('resize', buildGrid);
 
     let spotlightEl = null;
+    let hoverRafPending = false;
     const onMouseMove = (e) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
       mouse.active = true;
-      if (!spotlightEl) spotlightEl = document.querySelector('.mouse-spotlight-overlay');
-      if (spotlightEl) {
-        spotlightEl.style.setProperty('--spot-x', `${e.clientX}px`);
-        spotlightEl.style.setProperty('--spot-y', `${e.clientY}px`);
+      needsDraw = true;
+
+      if (!hoverRafPending) {
+        hoverRafPending = true;
+        requestAnimationFrame(() => {
+          hoverRafPending = false;
+          if (!spotlightEl) spotlightEl = document.querySelector('.mouse-spotlight-overlay');
+          if (spotlightEl) {
+            spotlightEl.style.setProperty('--spot-x', `${mouse.x}px`);
+            spotlightEl.style.setProperty('--spot-y', `${mouse.y}px`);
+          }
+        });
       }
 
-      // Only update the single hovered .glow-card to avoid layout thrashing
       const hoveredCard = e.target && e.target.closest ? e.target.closest('.glow-card') : null;
       if (hoveredCard) {
         const rect = hoveredCard.getBoundingClientRect();
@@ -553,122 +578,69 @@ function MatrixCanvas() {
         y: e.clientY,
         radius: 0,
         maxRadius: 190,
-        speed: 6.5,
+        speed: 7,
         strength: 1
       });
+      needsDraw = true;
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     canvas.addEventListener('click', onCanvasClick);
 
-    function render(now) {
+    function render() {
       animId = requestAnimationFrame(render);
-      // Throttle matrix canvas (~24fps) so compositor wheel scrolling stays 100% buttery
-      if (now - lastTime < 42) return;
-      lastTime = now;
-      frame++;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (!needsDraw && ripples.length === 0) return;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      // Hardware blit of pre-rendered matrix background (0.1ms)
+      ctx.drawImage(bgCanvas, 0, 0);
+
       ctx.font = '500 12px "JetBrains Mono", monospace';
       ctx.textBaseline = 'middle';
 
-      // Advance ripples
-      for (let r = ripples.length - 1; r >= 0; r--) {
-        ripples[r].radius += ripples[r].speed;
-        ripples[r].strength = 1 - ripples[r].radius / ripples[r].maxRadius;
-        if (ripples[r].radius >= ripples[r].maxRadius) {
-          ripples.splice(r, 1);
-        }
-      }
-
       const spotRadius = 120;
+      if (mouse.active) {
+        const minCol = Math.max(0, Math.floor((mouse.x - spotRadius) / cellW));
+        const maxCol = Math.min(cols - 1, Math.ceil((mouse.x + spotRadius) / cellW));
+        const minRow = Math.max(0, Math.floor((mouse.y - spotRadius) / cellH));
+        const maxRow = Math.min(rows - 1, Math.ceil((mouse.y + spotRadius) / cellH));
 
-      for (let row = 0; row < rows; row++) {
-        const y = row * cellH + cellH * 0.5;
-        // Subtle top-down crimson tint factor like Image 4 & 5
-        const topFactor = Math.max(0, 1 - y / (window.innerHeight * 0.65));
-
-        for (let col = 0; col < cols; col++) {
-          const idx = row * cols + col;
-          const cell = grid[idx];
-          const x = col * cellW + cellW * 0.5;
-
-          // Slowly mutate some characters for living infinite matrix feel
-          if ((frame + idx) % 47 === 0 && Math.random() < 0.25) {
-            cell.ch = chars[(Math.random() * chars.length) | 0];
-          }
-
-          let alpha = cell.baseAlpha + Math.sin(frame * 0.02 + cell.phase) * 0.015;
-          let offsetX = 0;
-          let offsetY = 0;
-          let colorMix = 0; // 0 = neutral/crimson, 1 = cyan/white spotlight, 2 = ripple
-
-          // Mouse spotlight interaction (bounding-box fast reject)
-          if (mouse.active) {
+        for (let row = minRow; row <= maxRow; row++) {
+          const y = row * cellH + cellH * 0.5;
+          for (let col = minCol; col <= maxCol; col++) {
+            const x = col * cellW + cellW * 0.5;
             const dx = x - mouse.x;
             const dy = y - mouse.y;
-            if (dx > -spotRadius && dx < spotRadius && dy > -spotRadius && dy < spotRadius) {
-              const dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist < spotRadius) {
-                const force = 1 - dist / spotRadius;
-                alpha += force * 0.42;
-                colorMix = force;
-                if (dist > 1) {
-                  offsetX = (dx / dist) * force * 6;
-                  offsetY = (dy / dist) * force * 6;
-                }
-                if (force > 0.45 && frame % 6 === 0 && Math.random() < 0.35) {
-                  cell.ch = chars[(Math.random() * chars.length) | 0];
-                }
-              }
-            }
-          }
-
-          // Click ripple wave interaction
-          let rippleBoost = 0;
-          for (let r = 0; r < ripples.length; r++) {
-            const rp = ripples[r];
-            const dx = x - rp.x;
-            const dy = y - rp.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
-            const band = Math.abs(dist - rp.radius);
-            if (band < 48) {
-              const wave = (1 - band / 48) * rp.strength;
-              rippleBoost = Math.max(rippleBoost, wave);
-              if (dist > 1) {
-                offsetX += (dx / dist) * wave * 10;
-                offsetY += (dy / dist) * wave * 10;
-              }
-              if (wave > 0.4 && Math.random() < 0.2) {
-                cell.ch = chars[(Math.random() * chars.length) | 0];
-              }
+            if (dist < spotRadius) {
+              const force = 1 - dist / spotRadius;
+              const cell = grid[row * cols + col];
+              const alpha = Math.min(0.85, cell.baseAlpha + force * 0.45);
+              ctx.fillStyle = `rgba(255, 110, 130, ${alpha.toFixed(3)})`;
+              ctx.fillText(cell.ch, x + (dist > 1 ? (dx / dist) * force * 5 : 0), y + (dist > 1 ? (dy / dist) * force * 5 : 0));
             }
           }
-
-          alpha = Math.min(0.95, alpha + rippleBoost * 0.78);
-
-          if (rippleBoost > 0.15) {
-            ctx.fillStyle = `rgba(0, 229, 255, ${alpha.toFixed(3)})`;
-          } else if (colorMix > 0.2) {
-            ctx.fillStyle = `rgba(255, 110, 130, ${alpha.toFixed(3)})`;
-          } else if (topFactor > 0.25) {
-            ctx.fillStyle = `rgba(220, 65, 80, ${(alpha * (1 + topFactor * 0.8)).toFixed(3)})`;
-          } else {
-            ctx.fillStyle = `rgba(236, 234, 226, ${alpha.toFixed(3)})`;
-          }
-
-          ctx.fillText(cell.ch, x + offsetX, y + offsetY);
         }
       }
 
-      // Draw crisp expanding ripple rings
-      for (let r = 0; r < ripples.length; r++) {
+      for (let r = ripples.length - 1; r >= 0; r--) {
         const rp = ripples[r];
+        rp.radius += rp.speed;
+        rp.strength = 1 - rp.radius / rp.maxRadius;
+        if (rp.radius >= rp.maxRadius) {
+          ripples.splice(r, 1);
+          continue;
+        }
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(0, 229, 255, ${(rp.strength * 0.35).toFixed(3)})`;
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = `rgba(236, 234, 226, ${(rp.strength * 0.42).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
         ctx.stroke();
       }
+
+      needsDraw = ripples.length > 0;
     }
 
     animId = requestAnimationFrame(render);
@@ -807,11 +779,20 @@ function VideoReelPreview({ src, isPlaying }) {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (isPlaying) {
-      v.play().catch(() => {});
-    } else {
-      v.pause();
-    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0] && entries[0].isIntersecting;
+        if (isPlaying && visible) {
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    obs.observe(v);
+    if (!isPlaying) v.pause();
+    return () => obs.disconnect();
   }, [isPlaying]);
 
   return html`
@@ -821,7 +802,7 @@ function VideoReelPreview({ src, isPlaying }) {
       muted
       loop
       playsInline
-      preload=${isPlaying ? 'auto' : 'none'}
+      preload=${isPlaying ? 'metadata' : 'none'}
       className="video-preview-canvas"
       style=${{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
     />
