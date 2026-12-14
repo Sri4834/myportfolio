@@ -10,6 +10,26 @@ const FM = window.Motion || {};
 const motion = FM.motion || new Proxy({}, { get: (_, tag) => tag });
 const AnimatePresence = FM.AnimatePresence || (({ children }) => children);
 
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+window.scrollTo(0, 0);
+
+// Content & Canvas Protection: disable right-click, drag-save, and Ctrl/Alt/Shift shortcuts
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('dragstart', (e) => {
+  if (e.target && (e.target.tagName === 'IMG' || e.target.tagName === 'CANVAS')) {
+    e.preventDefault();
+  }
+});
+document.addEventListener('keydown', (e) => {
+  const tag = e.target && e.target.tagName;
+  const isInput = tag === 'INPUT' || tag === 'TEXTAREA';
+  if (e.key === 'F12' || e.ctrlKey || e.altKey || e.metaKey || (e.shiftKey && !isInput)) {
+    e.preventDefault();
+  }
+});
+
 // ============================================================================
 // DATA: STUDIES, CERTIFICATIONS, TECH/INTERNSHIPS, EDITING REELS, COLOR LUTS
 // ============================================================================
@@ -20,11 +40,11 @@ const STUDIES_DATA = [
     badge: 'DEGREE • 2022–2026',
     title: 'B.Tech in Computer Science & Engineering',
     subtitle: 'Nadimpalli Satyanarayana Institute of Technology • CGPA 8.64',
-    desc: 'Specializing in Cloud Computing, DevOps, and Cyber Security. Building scalable AWS architectures and AI-driven web systems.',
+    desc: 'Hands-on exposure to Cloud Computing, DevOps, and Full-Stack Engineering. Built scalable AWS architectures and AI-driven web systems.',
     metrics: [
       { label: 'CGPA', value: '8.64 / 10' },
       { label: 'Location', value: 'Visakhapatnam' },
-      { label: 'Focus', value: 'Cloud & Security' },
+      { label: 'Focus', value: 'Cloud & DevOps' },
       { label: 'Status', value: 'Final Year' }
     ],
     highlights: [
@@ -39,11 +59,10 @@ const STUDIES_DATA = [
     badge: 'HIGHER SECONDARY • 2020–2022',
     title: 'Intermediate (MPC)',
     subtitle: 'MP & EV English Medium School • 67.4%',
-    desc: 'Focused on Mathematics, Physics, and Chemistry, building strong analytical and problem-solving foundations.',
+    desc: 'Focused on Mathematics, Physics, and Chemistry, building analytical and problem-solving foundations.',
     metrics: [
       { label: 'Score', value: '67.4%' },
       { label: 'Stream', value: 'MPC' },
-      { label: 'Years', value: '2020–2022' },
       { label: 'City', value: 'Visakhapatnam' }
     ],
     highlights: [
@@ -61,12 +80,10 @@ const STUDIES_DATA = [
     metrics: [
       { label: 'Score', value: '82.8%' },
       { label: 'Board', value: 'SSC' },
-      { label: 'Years', value: '2018–2020' },
       { label: 'City', value: 'Visakhapatnam' }
     ],
     highlights: [
-      'Strong academic foundation across Mathematics and Sciences.',
-      'Early interest in visual storytelling and digital media.'
+      'Strong academic foundation across Mathematics and Sciences.'
     ],
     glow: 'rgba(0, 255, 163, 0.9)'
   },
@@ -75,7 +92,7 @@ const STUDIES_DATA = [
     badge: 'CERTIFICATION • edX',
     title: 'AWS Cloud Technical Essentials',
     subtitle: 'Amazon Web Services / edX Verified',
-    desc: 'Hands-on mastery of EC2, S3, VPC, IAM, RDS, and cloud-native security best practices.',
+    desc: 'Hands-on exposure to EC2, S3, VPC, IAM, RDS, and cloud-native security.',
     metrics: [
       { label: 'Issuer', value: 'edX / AWS' },
       { label: 'Domain', value: 'Cloud Infra' },
@@ -89,20 +106,20 @@ const STUDIES_DATA = [
     glow: 'rgba(255, 123, 59, 0.9)'
   },
   {
-    id: 'cert-cisco',
-    badge: 'CERTIFICATION • CISCO',
-    title: 'Introduction to Cyber Security',
-    subtitle: 'Cisco Networking Academy',
-    desc: 'Network defense, threat intelligence, phishing mitigation, and endpoint hardening fundamentals.',
+    id: 'cert-adobe',
+    badge: 'POST-PRODUCTION • SUITE',
+    title: 'Adobe Premiere Pro & After Effects',
+    subtitle: 'VFX • Speed Ramps • 4K Color Corrections',
+    desc: 'High-retention editing workflows, optical flow speed-ramping, rotoscoping, and AI upscaling with Topaz Video AI.',
     metrics: [
-      { label: 'Issuer', value: 'Cisco' },
-      { label: 'Domain', value: 'Cyber Security' },
-      { label: 'Focus', value: 'Threat Defense' },
-      { label: 'Tools', value: 'Kali / NetSec' }
+      { label: 'NLE', value: 'Premiere Pro' },
+      { label: 'VFX', value: 'After Effects' },
+      { label: 'AI Upscale', value: 'Topaz Video AI' },
+      { label: 'Output', value: '4K 60FPS' }
     ],
     highlights: [
-      'Threat modeling, social-engineering analysis, and secure network architecture.',
-      'Inspired the Click Guard AI real-time phishing detection extension.'
+      'Frame-accurate beat-sync cuts, custom transitions, and cinematic 4K color grading.',
+      'AI de-noising, motion interpolation, and 4K restoration using Topaz Video AI.'
     ],
     glow: 'rgba(0, 229, 255, 0.9)'
   },
@@ -125,20 +142,20 @@ const STUDIES_DATA = [
     glow: 'rgba(139, 92, 246, 0.9)'
   },
   {
-    id: 'cert-comptia',
-    badge: 'CERTIFICATION • UDEMY',
-    title: 'CompTIA+ Cyber Security',
-    subtitle: 'Security Operations & Pentesting',
-    desc: 'Vulnerability assessment, Kali Linux tooling, OWASP Top 10, and web application security testing.',
+    id: 'cert-topaz',
+    badge: 'AI VIDEO • ENHANCEMENT',
+    title: 'Topaz Video AI & 4K Mastering',
+    subtitle: 'Upscaling • Frame Interpolation • Denoise',
+    desc: 'Neural-network 4K upscaling, Artemis/Proteus restoration, and Chronos 60FPS optical frame interpolation.',
     metrics: [
-      { label: 'Track', value: 'CompTIA+' },
-      { label: 'Domain', value: 'Pentesting' },
-      { label: 'OS', value: 'Kali Linux' },
-      { label: 'Focus', value: 'OWASP Top 10' }
+      { label: 'Engine', value: 'Topaz Video AI' },
+      { label: 'Resolution', value: '4K UHD' },
+      { label: 'Frame Rate', value: '60 / 120 FPS' },
+      { label: 'Grade', value: '10-Bit Color' }
     ],
     highlights: [
-      'Reconnaissance, web vulnerability analysis, and defensive hardening.',
-      'Practical security auditing for modern JavaScript & React applications.'
+      'Crisp detail recovery and grain-free 4K delivery for client reels and cinema edits.',
+      'Paired with Adobe Premiere Pro & After Effects finishing pipelines.'
     ],
     glow: 'rgba(255, 46, 76, 0.9)'
   }
@@ -190,14 +207,14 @@ const TECH_CAREER_DATA = [
     subtitle: 'AI Clinical Decision Support System',
     desc: 'Multi-modal diagnostic platform combining EfficientNet-B0 and XGBoost for cardiac and hepatic risk analysis.',
     metrics: [
-      { label: 'Frontend', value: 'ReactJs' },
+      { label: 'Frontend', value: 'JavaScript' },
       { label: 'Backend', value: 'Flask API' },
       { label: 'Vision', value: 'EfficientNet-B0' },
       { label: 'Tabular', value: 'XGBoost' }
     ],
     highlights: [
       'Fuses medical imaging features with clinical biomarkers for high-accuracy triage.',
-      'Clean React dashboard for clinicians to inspect confidence scores and explanations.'
+      'Clean web dashboard for clinicians to inspect confidence scores and explanations.'
     ],
     glow: 'rgba(0, 255, 163, 0.9)'
   },
@@ -240,13 +257,13 @@ const TECH_CAREER_DATA = [
   {
     id: 'stack-frontend',
     badge: 'ENGINEERING • FRONTEND',
-    title: 'React & Interactive UI',
-    subtitle: 'ReactJs • GSAP • Framer Motion • Canvas',
-    desc: 'Building fluid, GPU-conscious web interfaces combining React state architecture with custom 2D/3D motion.',
+    title: 'Interactive Web & UI',
+    subtitle: 'JavaScript • GSAP • Framer Motion • Canvas',
+    desc: 'Building fluid, GPU-conscious web interfaces combining modern state architecture with custom 2D/3D motion.',
     metrics: [
-      { label: 'Framework', value: 'ReactJs' },
+      { label: 'Core', value: 'JavaScript' },
       { label: 'Motion', value: 'GSAP / Framer' },
-      { label: 'Core', value: 'HTML5 / CSS3' },
+      { label: 'Markup', value: 'HTML5 / CSS3' },
       { label: 'Data', value: 'Java / SQL' }
     ],
     highlights: [
@@ -259,271 +276,210 @@ const TECH_CAREER_DATA = [
 
 const EDITING_REELS_DATA = [
   {
-    id: 'reel-ink',
-    badge: 'REEL 01 • TITLE SEQUENCE',
-    title: 'Ink Reveal & Kinetic Matte',
-    subtitle: 'After Effects • Luma Matte • 60 FPS',
-    desc: 'Organic ink-bleed luma mattes synced with sub-bass hits and crisp editorial typography.',
+    id: 'edit-what-is-this',
+    badge: 'EDIT 01 • EXPERIMENTAL CUT',
+    title: 'Rhythmic Experimental Cut',
+    subtitle: 'Adobe Premiere Pro • Pacing & Flow',
+    desc: 'Fast-paced rhythmic edit showcasing tight audio-visual pacing, clean cuts, and atmospheric grading.',
     fps: '60 FPS',
-    software: 'After Effects + Premiere',
-    duration: '00:24',
-    codec: 'ProRes 422 HQ',
-    mode: 'ink',
-    accent: '#ff2e4c',
-    notes: 'Built with custom displacement maps, feathered luma mattes, and frame-accurate audio transient markers.'
+    software: 'Adobe Premiere Pro + After Effects',
+    duration: '5.97 MB',
+    codec: 'MP4 H.264',
+    videoSrc: './assets/edits/what-is-this-edit.mp4',
+    notes: 'Beat-synced experimental sequence with frame-accurate cuts and atmospheric color finish.'
   },
   {
-    id: 'reel-speedramp',
-    badge: 'REEL 02 • AUTOMOTIVE / ACTION',
-    title: 'Cyber Speed-Ramp & Optical Flow',
-    subtitle: 'Premiere Pro • Twixtor • Sound Design',
-    desc: 'High-octane time-remapping curves with directional motion blur and layered whoosh/riser SFX.',
-    fps: '120 -> 24 FPS',
-    software: 'Premiere Pro + AE',
-    duration: '00:32',
-    codec: 'H.265 10-bit',
-    mode: 'speed',
-    accent: '#00e5ff',
-    notes: 'Custom bezier speed graphs ramping from 400% down to 25% on beat drops with optical flow interpolation.'
-  },
-  {
-    id: 'reel-roto',
-    badge: 'REEL 03 • VFX & ROTO',
-    title: '3D Camera Track & Cutout Roto',
-    subtitle: 'After Effects • Roto Brush 3.0 • Depth',
-    desc: 'Subject isolation with multi-plane 3D text sandwiched behind and in front of moving talent.',
+    id: 'edit-doctor',
+    badge: 'EDIT 02 • VELOCITY & SYNC',
+    title: 'Doctor — Velocity & Beat Sync',
+    subtitle: 'Adobe After Effects • Time Remapping',
+    desc: 'High-impact velocity edit with crisp beat drops, optical flow transitions, and 4K color polish.',
     fps: '60 FPS',
-    software: 'After Effects',
-    duration: '00:18',
-    codec: 'ProRes 4444',
-    mode: 'roto',
-    accent: '#00ffa3',
-    notes: '3D planar camera solve with Z-depth occlusion so typography wraps naturally around the subject.'
+    software: 'Adobe After Effects + Premiere Pro',
+    duration: '6.59 MB',
+    codec: 'MP4 H.264',
+    videoSrc: './assets/edits/doctor-edit.mp4',
+    notes: 'Precision velocity curves, directional motion blur, and layered SFX transients.'
   },
   {
-    id: 'reel-kinetic',
-    badge: 'REEL 04 • COMMERCIAL PROMO',
-    title: 'Stretched Kinetic Typography',
-    subtitle: 'Motion Graphics • SaaS & Creator Edits',
-    desc: 'Bold condensed type choreography with snap-in scale curves, grid flashes, and rhythm cuts.',
+    id: 'edit-hi-nanna',
+    badge: 'EDIT 03 • NARRATIVE CUT',
+    title: 'Hi Nanna — Emotional Narrative',
+    subtitle: 'Storytelling • Color & Sound Design',
+    desc: 'Story-driven edit blending dialogue pacing, ambient sound design, and warm filmic color corrections.',
     fps: '60 FPS',
-    software: 'After Effects',
-    duration: '00:28',
-    codec: 'MP4 4K60',
-    mode: 'kinetic',
-    accent: '#ff7b3b',
-    notes: 'Expression-driven overshoot curves and synchronized typography beats for high-retention hooks.'
+    software: 'Adobe Premiere Pro + Topaz Video AI',
+    duration: '18.05 MB',
+    codec: 'MP4 H.264',
+    videoSrc: './assets/edits/hi-nanna-final.mp4',
+    notes: 'Narrative master enhanced with Topaz Video AI for crisp detail and smooth motion.'
   },
   {
-    id: 'reel-sound',
-    badge: 'REEL 05 • AUDIO & BEAT SYNC',
-    title: 'Rhythm Montage & Sub-Drop Cut',
-    subtitle: 'DaVinci Fairlight • Premiere • SFX',
-    desc: 'Frame-locked montage driven by custom riser stems, foley textures, and punchy J/L cuts.',
-    fps: '24 FPS',
-    software: 'DaVinci Resolve + Premiere',
-    duration: '00:40',
-    codec: 'DNxHR HQX',
-    mode: 'audio',
-    accent: '#8b5cf6',
-    notes: 'Multi-track stem mixing with ducking sidechain compression and transient-aligned visual cuts.'
-  },
-  {
-    id: 'reel-glitch',
-    badge: 'REEL 06 • CYBER TRANSITIONS',
-    title: 'RGB Split & Matrix Glitch Pack',
-    subtitle: 'Custom Shaders • Displacement • VFX',
-    desc: 'Chromatic aberration, scanline tearing, and seamless whip-pan transitions for tech & gaming.',
+    id: 'edit-meiyazhagan',
+    badge: 'EDIT 04 • FILMIC TRIBUTE',
+    title: 'Meiyazhagan — Filmic Tribute',
+    subtitle: 'J/L Audio Cuts • 4K Color Grading',
+    desc: 'Warm nostalgic storytelling edit with seamless J/L audio cuts and custom 4K color grading.',
     fps: '60 FPS',
-    software: 'After Effects + Resolve',
-    duration: '00:21',
-    codec: 'ProRes 422',
-    mode: 'glitch',
-    accent: '#ff2e4c',
-    notes: 'Procedural fractal noise displacement paired with RGB channel separation and vignette pulse.'
+    software: 'Adobe Premiere Pro + Topaz Video AI',
+    duration: '22.47 MB',
+    codec: 'MP4 H.264',
+    videoSrc: './assets/edits/meiyazhagan-final.mp4',
+    notes: 'Soft nostalgic film emulation paired with seamless dialogue and score transitions.'
+  },
+  {
+    id: 'edit-restarted',
+    badge: 'EDIT 05 • VFX & UPSCALE',
+    title: 'ProRes 422 — VFX & Upscale Cut',
+    subtitle: 'ProRes Pipeline • Topaz Video AI',
+    desc: 'High-bitrate finishing showcase featuring smooth transitions, clean composites, and crisp 4K sharpness.',
+    fps: '60 FPS',
+    software: 'Adobe After Effects + Topaz Video AI',
+    duration: '30.74 MB',
+    codec: 'ProRes -> MP4',
+    videoSrc: './assets/edits/restarted-prores.mp4',
+    notes: 'Mastered from a ProRes 422 LT finishing pipeline with Topaz AI detail restoration.'
+  },
+  {
+    id: 'edit-alias-rukmini',
+    badge: 'EDIT 06 • SIGNATURE REEL',
+    title: 'Alias Rukmini — Signature Edit',
+    subtitle: 'After Effects • 4K Color & VFX',
+    desc: 'Signature showcase combining dynamic camera motion, custom 4K color corrections, and beat-locked VFX.',
+    fps: '60 FPS',
+    software: 'Adobe After Effects + Premiere Pro',
+    duration: '48.81 MB',
+    codec: 'MP4 H.264',
+    videoSrc: './assets/edits/alias-rukmini.mp4',
+    notes: 'Full post-production showcase with custom transitions, VFX, and 4K color grading.'
   }
 ];
 
+const CURRENCY_RATES = {
+  USD: { symbol: '$', rate: 1, label: 'USD ($)' },
+  INR: { symbol: '₹', rate: 84, label: 'INR (₹)' },
+  EUR: { symbol: '€', rate: 0.92, label: 'EUR (€)' },
+  GBP: { symbol: '£', rate: 0.79, label: 'GBP (£)' }
+};
+
+function formatPrice(usd, currency) {
+  const cfg = CURRENCY_RATES[currency] || CURRENCY_RATES.USD;
+  const val = Math.round(usd * cfg.rate);
+  return `${cfg.symbol}${val}`;
+}
+
 const COLOR_GRADES_DATA = [
   {
-    id: 'lut-01',
-    code: 'LUT-01',
-    name: 'Crimson Matrix',
-    tag: 'Sci-Fi / Dark',
-    price: '$12',
-    filterCss: 'contrast(1.28) saturate(1.18) sepia(0.18) hue-rotate(-18deg) brightness(0.92)',
-    bgGradient: 'linear-gradient(135deg, #2b060d 0%, #991124 45%, #0b0b10 100%)',
-    contrast: '+28%',
-    saturation: '+18%',
-    temp: '4800K',
-    curve: 'Deep S-Curve',
-    desc: 'Rich ruby highlights with crushed obsidian shadows. Built for night street, cyberpunk, and tech reels.',
-    tech: 'Calibrated for Rec.709 & S-Log3. Protects skin tones while pushing deep reds and cool shadow separation.'
+    id: 'cc-clear',
+    code: 'CC-01',
+    name: 'CLEAR CC',
+    tag: 'Sharp / Clean',
+    priceUsd: 8,
+    fileSize: '147.6 KB',
+    format: '.FFX Preset',
+    app: 'Adobe After Effects',
+    modified: '29 Jan 2025',
+    filterCss: 'contrast(1.18) brightness(1.06) saturate(1.10)',
+    bgGradient: 'linear-gradient(135deg, #0f172a 0%, #38bdf8 55%, #f8fafc 100%)',
+    desc: 'Ultra-crisp clarity and clean highlight lift that removes haze while preserving natural skin and armor detail.'
   },
   {
-    id: 'lut-02',
-    code: 'LUT-02',
-    name: 'Teal & Orange Cinema',
-    tag: 'Blockbuster',
-    price: '$14',
-    filterCss: 'contrast(1.22) saturate(1.25) hue-rotate(-8deg)',
-    bgGradient: 'linear-gradient(135deg, #062b38 0%, #0e7490 45%, #d97706 100%)',
-    contrast: '+22%',
-    saturation: '+25%',
-    temp: '5600K',
-    curve: 'Filmic Toe',
-    desc: 'Classic theatrical complementary split: warm amber skin tones against crisp cyan-teal shadows.',
-    tech: '3D 65-point .cube LUT with smooth highlight roll-off to prevent clipping on bright skies.'
+    id: 'cc-crystal',
+    code: 'CC-02',
+    name: 'CRYSTAL CC',
+    tag: 'Ice / Sharpness',
+    priceUsd: 12,
+    fileSize: '551.7 KB',
+    format: '.FFX Preset',
+    app: 'Adobe After Effects',
+    modified: '29 Jan 2025',
+    filterCss: 'contrast(1.28) saturate(1.15) hue-rotate(8deg) brightness(1.03)',
+    bgGradient: 'linear-gradient(135deg, #082f49 0%, #06b6d4 50%, #e0f2fe 100%)',
+    desc: 'Crystalline micro-contrast with cool sapphire highlights and razor-sharp midtone separation.'
   },
   {
-    id: 'lut-03',
-    code: 'LUT-03',
-    name: 'Kodak 2383 Emulation',
-    tag: '35mm Print',
-    price: '$15',
-    filterCss: 'contrast(1.18) saturate(1.12) sepia(0.14) brightness(0.97)',
-    bgGradient: 'linear-gradient(135deg, #1c1917 0%, #78350f 55%, #fef3c7 100%)',
-    contrast: '+18%',
-    saturation: '+12%',
-    temp: '5400K',
-    curve: 'Print 2383',
-    desc: 'Authentic celluloid density, creamy highlights, and organic warm midtones modeled after 35mm print.',
-    tech: 'Includes halation-friendly highlight compression and subtle green-cyan shadow tint.'
+    id: 'cc-glow',
+    code: 'CC-03',
+    name: 'GLOW CC',
+    tag: 'Halation / Bloom',
+    priceUsd: 10,
+    fileSize: '325.4 KB',
+    format: '.FFX Preset',
+    app: 'Adobe After Effects',
+    modified: '29 Jan 2025',
+    filterCss: 'contrast(1.16) saturate(1.26) brightness(1.08) drop-shadow(0 0 8px rgba(255, 160, 120, 0.35))',
+    bgGradient: 'linear-gradient(135deg, #2e1065 0%, #ec4899 52%, #fde68a 100%)',
+    desc: 'Dreamy highlight bloom and neon radiance designed for high-energy velocity and anime/hero edits.'
   },
   {
-    id: 'lut-04',
-    code: 'LUT-04',
-    name: 'Arctic Desat',
-    tag: 'Thriller / Moody',
-    price: '$12',
-    filterCss: 'contrast(1.25) saturate(0.62) hue-rotate(175deg) brightness(0.95)',
-    bgGradient: 'linear-gradient(135deg, #09131c 0%, #1e3a5f 55%, #94a3b8 100%)',
-    contrast: '+25%',
-    saturation: '-38%',
-    temp: '4100K',
-    curve: 'Hard Mid',
-    desc: 'Cold steel blues and desaturated midtones for tense documentary and thriller storytelling.',
-    tech: 'Selectively desaturates greens and yellows while preserving crisp icy blues.'
+    id: 'cc-gold',
+    code: 'CC-04',
+    name: 'GOLD CC',
+    tag: 'Luxury / Warm',
+    priceUsd: 15,
+    fileSize: '1.10 MB',
+    format: '.FFX Preset',
+    app: 'Adobe After Effects',
+    modified: '29 Jan 2025',
+    filterCss: 'contrast(1.24) saturate(1.30) sepia(0.28) brightness(1.04)',
+    bgGradient: 'linear-gradient(135deg, #451a03 0%, #d97706 50%, #fef08a 100%)',
+    desc: 'Rich golden-hour warmth with metallic amber highlights and deep cinematic shadow density.'
   },
   {
-    id: 'lut-05',
-    code: 'LUT-05',
-    name: 'Neon Tokyo Night',
-    tag: 'Urban / Neon',
-    price: '$14',
-    filterCss: 'contrast(1.32) saturate(1.42) hue-rotate(12deg) brightness(0.94)',
-    bgGradient: 'linear-gradient(135deg, #1a062e 0%, #7c3aed 48%, #00e5ff 100%)',
-    contrast: '+32%',
-    saturation: '+42%',
-    temp: '4600K',
-    curve: 'Neon Pop',
-    desc: 'Electric magenta-violet shadows paired with vibrant cyan neon signage and clean blacks.',
-    tech: 'Designed for high-ISO night footage; suppresses shadow chroma noise.'
+    id: 'cc-nightish',
+    code: 'CC-05',
+    name: 'NIGHTISH CC',
+    tag: 'Dark / Moody',
+    priceUsd: 12,
+    fileSize: '576.1 KB',
+    format: '.FFX Preset',
+    app: 'Adobe After Effects',
+    modified: '29 Jan 2025',
+    filterCss: 'contrast(1.34) saturate(0.88) hue-rotate(-14deg) brightness(0.84)',
+    bgGradient: 'linear-gradient(135deg, #020617 0%, #1e1b4b 55%, #dc2626 100%)',
+    desc: 'Deep nocturnal atmosphere with crushed obsidian shadows and moody crimson-indigo night tones.'
   },
   {
-    id: 'lut-06',
-    code: 'LUT-06',
-    name: 'Golden Hour Warmth',
-    tag: 'Lifestyle / Travel',
-    price: '$12',
-    filterCss: 'contrast(1.12) saturate(1.24) sepia(0.22) brightness(1.04)',
-    bgGradient: 'linear-gradient(135deg, #451a03 0%, #ea580c 50%, #fde68a 100%)',
-    contrast: '+12%',
-    saturation: '+24%',
-    temp: '6500K',
-    curve: 'Soft Lift',
-    desc: 'Sun-drenched amber glow with lifted shadows and dreamy golden highlights for travel & portraits.',
-    tech: 'Gentle highlight bloom curve that flatters natural skin tones in harsh sunlight.'
+    id: 'cc-perfect',
+    code: 'CC-06',
+    name: 'PERFECT CC',
+    tag: 'Balanced / Cinema',
+    priceUsd: 10,
+    fileSize: '186.4 KB',
+    format: '.FFX Preset',
+    app: 'Adobe After Effects',
+    modified: '29 Jan 2025',
+    filterCss: 'contrast(1.22) saturate(1.18) brightness(1.01)',
+    bgGradient: 'linear-gradient(135deg, #18181b 0%, #ef4444 50%, #38bdf8 100%)',
+    desc: 'All-round balanced theatrical grade with punchy blacks, clean whites, and vibrant color accuracy.'
   },
   {
-    id: 'lut-07',
-    code: 'LUT-07',
-    name: 'Bleach Bypass Grit',
-    tag: 'Action / Raw',
-    price: '$13',
-    filterCss: 'contrast(1.42) saturate(0.55) brightness(0.92)',
-    bgGradient: 'linear-gradient(135deg, #09090b 0%, #3f3f46 50%, #d4d4d8 100%)',
-    contrast: '+42%',
-    saturation: '-45%',
-    temp: '5200K',
-    curve: 'Silver Retention',
-    desc: 'High-contrast silver-retention look with punchy micro-contrast and gritty metallic highlights.',
-    tech: 'Emulates skipping the bleach bath in film processing for intense dramatic impact.'
+    id: 'cc-quality-2',
+    code: 'CC-07',
+    name: 'QUALITY CC (2)',
+    tag: '4K Mastering',
+    priceUsd: 11,
+    fileSize: '295.8 KB',
+    format: '.FFX Preset',
+    app: 'Adobe After Effects',
+    modified: '29 Jan 2025',
+    filterCss: 'contrast(1.26) saturate(1.20) brightness(1.02)',
+    bgGradient: 'linear-gradient(135deg, #09090b 0%, #7c3aed 50%, #22d3ee 100%)',
+    desc: 'Enhanced detail pass tuned for 4K Topaz upscaled reels with crisp edge contrast and clean chroma.'
   },
   {
-    id: 'lut-08',
-    code: 'LUT-08',
-    name: 'Moody Emerald Forest',
-    tag: 'Nature / Editorial',
-    price: '$12',
-    filterCss: 'contrast(1.20) saturate(0.95) hue-rotate(-15deg) brightness(0.93)',
-    bgGradient: 'linear-gradient(135deg, #031a12 0%, #065f46 55%, #6ee7b7 100%)',
-    contrast: '+20%',
-    saturation: '-5%',
-    temp: '5000K',
-    curve: 'Deep Pine',
-    desc: 'Deep forest emerald greens with muted yellows and rich organic shadow depth.',
-    tech: 'Shifts bright yellow-green foliage toward cinematic deep pine without muddying skin.'
-  },
-  {
-    id: 'lut-09',
-    code: 'LUT-09',
-    name: 'Fuji Eterna Soft',
-    tag: 'Portrait / Doc',
-    price: '$14',
-    filterCss: 'contrast(1.06) saturate(0.92) brightness(1.02)',
-    bgGradient: 'linear-gradient(135deg, #1e1b24 0%, #4c445c 50%, #e2dfd5 100%)',
-    contrast: '+6%',
-    saturation: '-8%',
-    temp: '5500K',
-    curve: 'Flat Roll-off',
-    desc: 'Wide dynamic range feel with ultra-gentle contrast and faithful, natural skin reproduction.',
-    tech: 'Ideal for interviews, talking-head reels, and wedding cinematography.'
-  },
-  {
-    id: 'lut-10',
-    code: 'LUT-10',
-    name: 'Anamorphic Matte',
-    tag: 'Indie Film',
-    price: '$13',
-    filterCss: 'contrast(1.14) saturate(1.08) sepia(0.08) brightness(0.98)',
-    bgGradient: 'linear-gradient(135deg, #18181b 0%, #312e81 55%, #f472b6 100%)',
-    contrast: '+14%',
-    saturation: '+8%',
-    temp: '5300K',
-    curve: 'Lifted Black',
-    desc: 'Lifted matte black floor with subtle indigo shadows and anamorphic flare warmth.',
-    tech: 'Raises 0-IRE black point by 4% for a velvety indie-cinema finish.'
-  },
-  {
-    id: 'lut-11',
-    code: 'LUT-11',
-    name: 'Noir Monochrome 400',
-    tag: 'B&W Cinema',
-    price: '$11',
-    filterCss: 'grayscale(1) contrast(1.38) brightness(0.96)',
-    bgGradient: 'linear-gradient(135deg, #050505 0%, #52525b 52%, #fafafa 100%)',
-    contrast: '+38%',
-    saturation: '-100%',
-    temp: 'Neutral',
-    curve: 'Tri-X Punch',
-    desc: 'Crisp Tri-X 400 inspired black & white with deep blacks and luminous silver highlights.',
-    tech: 'Custom luminance channel mixer prioritizing red-channel brightness for clean skin.'
-  },
-  {
-    id: 'lut-12',
-    code: 'LUT-12',
-    name: 'Cyber Amber Drift',
-    tag: 'Automotive / Tech',
-    price: '$14',
-    filterCss: 'contrast(1.26) saturate(1.20) hue-rotate(-22deg)',
-    bgGradient: 'linear-gradient(135deg, #1a0b05 0%, #b45309 50%, #00ffa3 100%)',
-    contrast: '+26%',
-    saturation: '+20%',
-    temp: '5900K',
-    curve: 'Split Tone',
-    desc: 'High-energy amber highlights contrasted against subtle emerald-cyan shadow undertones.',
-    tech: 'Built for product B-roll, automotive rollers, and kinetic promo edits.'
+    id: 'cc-quality',
+    code: 'CC-08',
+    name: 'QUALITY CC',
+    tag: 'Clean / Sharp',
+    priceUsd: 9,
+    fileSize: '132.6 KB',
+    format: '.FFX Preset',
+    app: 'Adobe After Effects',
+    modified: '29 Jan 2025',
+    filterCss: 'contrast(1.20) saturate(1.14) brightness(1.03)',
+    bgGradient: 'linear-gradient(135deg, #111827 0%, #10b981 55%, #ecfdf5 100%)',
+    desc: 'Lightweight everyday quality booster adding crisp contrast and natural vibrancy without crushing blacks.'
   }
 ];
 
@@ -540,8 +496,8 @@ function MatrixCanvas() {
     const ctx = canvas.getContext('2d');
 
     const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    const cellW = 20;
-    const cellH = 24;
+    const cellW = 24;
+    const cellH = 28;
     let cols = 0;
     let rows = 0;
     let grid = [];
@@ -603,8 +559,8 @@ function MatrixCanvas() {
 
     function render(now) {
       animId = requestAnimationFrame(render);
-      // Throttle matrix canvas to ~30fps for buttery page scroll & low GPU load
-      if (now - lastTime < 32) return;
+      // Throttle matrix canvas (~24fps) so compositor wheel scrolling stays 100% buttery
+      if (now - lastTime < 42) return;
       lastTime = now;
       frame++;
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -620,7 +576,7 @@ function MatrixCanvas() {
         }
       }
 
-      const spotRadius = 210;
+      const spotRadius = 120;
 
       for (let row = 0; row < rows; row++) {
         const y = row * cellH + cellH * 0.5;
@@ -841,6 +797,33 @@ function ProceduralReelCanvas({ mode, accent, isPlaying = true }) {
   return html`<canvas ref=${canvasRef} className="video-preview-canvas"></canvas>`;
 }
 
+function VideoReelPreview({ src, isPlaying }) {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (isPlaying) {
+      v.play().catch(() => {});
+    } else {
+      v.pause();
+    }
+  }, [isPlaying]);
+
+  return html`
+    <video
+      ref=${videoRef}
+      src=${src}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      className="video-preview-canvas"
+      style=${{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+    />
+  `;
+}
+
 // ============================================================================
 // COMPONENT 4: 3D ROTATABLE CYLINDRICAL BARREL CAROUSEL (BI-DIRECTIONAL)
 // ============================================================================
@@ -918,32 +901,32 @@ function BarrelCarousel({ items, onSelectItem, renderItemBody, accentColor = 'rg
           style=${{ transform: `rotateY(${currentRotation}deg)` }}
         >
           ${items.map((item, i) => {
-            const angle = i * stepAngle;
-            const isFront = i === normalizedActive;
-            return html`
+    const angle = i * stepAngle;
+    const isFront = i === normalizedActive;
+    return html`
               <div
                 key=${item.id}
                 className=${`glow-card barrel-panel ${isFront ? 'is-front' : ''}`}
                 style=${{
-                  transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
-                  opacity: isFront ? 1 : 0.45,
-                  '--glow-color': item.glow || accentColor
-                }}
+        transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
+        opacity: isFront ? 1 : 0.45,
+        '--glow-color': item.glow || accentColor
+      }}
                 onClick=${(e) => {
-                  e.stopPropagation();
-                  if (!isFront) {
-                    // Rotate directly to clicked panel
-                    const diff = i - normalizedActive;
-                    rotateBy(diff);
-                  } else {
-                    onSelectItem(item);
-                  }
-                }}
+        e.stopPropagation();
+        if (!isFront) {
+          // Rotate directly to clicked panel
+          const diff = i - normalizedActive;
+          rotateBy(diff);
+        } else {
+          onSelectItem(item);
+        }
+      }}
               >
                 ${renderItemBody(item, isFront)}
               </div>
             `;
-          })}
+  })}
         </div>
       </div>
 
@@ -965,10 +948,38 @@ function BarrelCarousel({ items, onSelectItem, renderItemBody, accentColor = 'rg
 // COMPONENT 5: EXPANDED MINI-PAGE MODAL (BARREL PANEL & COLOR GRADE DETAILS)
 // ============================================================================
 
-function ExpandedModal({ data, type, onClose, onRequestLut }) {
+function ExpandedModal({ data, type, currency, onChangeCurrency, onClose, onRequestLut }) {
   const [splitPos, setSplitPos] = useState(50);
   const [showTech, setShowTech] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
+  const [videoRatio, setVideoRatio] = useState('16 / 9');
+  const modalVideoRef = useRef(null);
+
+  useEffect(() => {
+    setIsPlaying(true);
+    setIsMuted(false);
+    setVideoRatio('16 / 9');
+  }, [data]);
+
+  const togglePlay = () => {
+    const v = modalVideoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
+      v.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const toggleMute = () => {
+    const v = modalVideoRef.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setIsMuted(v.muted);
+  };
 
   return html`
     <${AnimatePresence}>
@@ -1007,27 +1018,28 @@ function ExpandedModal({ data, type, onClose, onRequestLut }) {
 
         ${type === 'color' && html`
           <div>
-            <!-- Interactive Before / After Comparison Slider -->
+            <!-- Interactive Before / After Comparison Slider using Real Cinema Still -->
             <div className="ba-slider-box">
-              <div className="ba-layer" style=${{ background: 'linear-gradient(135deg, #27272a 0%, #52525b 50%, #a1a1aa 100%)', filter: 'saturate(0.35) contrast(0.85)' }}>
-                <div style=${{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.35 }}>
-                  <i className="bx bx-camera-movie" style=${{ fontSize: '6rem' }}></i>
-                </div>
-              </div>
-              <div
+              <img
+                src="./assets/cc-raw-clip.jpg"
+                alt="Raw Ungraded Clip"
+                className="ba-layer"
+                style=${{ width: '100%', height: '100%', objectFit: 'cover', filter: 'saturate(0.42) contrast(0.86) brightness(0.95)' }}
+              />
+              <img
+                src="./assets/cc-raw-clip.jpg"
+                alt=${`${data.name} Graded Preview`}
                 className="ba-layer"
                 style=${{
-                  background: data.bgGradient,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
                   filter: data.filterCss,
                   clipPath: `inset(0 0 0 ${splitPos}%)`
                 }}
-              >
-                <div style=${{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.45 }}>
-                  <i className="bx bx-camera-movie" style=${{ fontSize: '6rem' }}></i>
-                </div>
-              </div>
+              />
 
-              <span className="ba-label" style=${{ left: '1rem' }}>RAW LOG (BEFORE)</span>
+              <span className="ba-label" style=${{ left: '1rem' }}>RAW CLIP (BEFORE)</span>
               <span className="ba-label" style=${{ right: '1rem', color: 'var(--neon-emerald)' }}>GRADED (${data.name})</span>
 
               <div className="ba-divider" style=${{ left: `${splitPos}%` }}>
@@ -1047,64 +1059,96 @@ function ExpandedModal({ data, type, onClose, onRequestLut }) {
 
             <div className="spec-grid-4">
               <div className="spec-pill-box">
-                <div className="mono-tag" style=${{ color: 'var(--cream-muted)' }}>Contrast</div>
-                <div style=${{ fontWeight: 700, fontSize: '1.1rem', marginTop: '0.25rem' }}>${data.contrast}</div>
+                <div className="mono-tag" style=${{ color: 'var(--cream-muted)' }}>File Size</div>
+                <div style=${{ fontWeight: 700, fontSize: '1.05rem', marginTop: '0.25rem' }}>${data.fileSize}</div>
               </div>
               <div className="spec-pill-box">
-                <div className="mono-tag" style=${{ color: 'var(--cream-muted)' }}>Saturation</div>
-                <div style=${{ fontWeight: 700, fontSize: '1.1rem', marginTop: '0.25rem' }}>${data.saturation}</div>
+                <div className="mono-tag" style=${{ color: 'var(--cream-muted)' }}>Format</div>
+                <div style=${{ fontWeight: 700, fontSize: '1.05rem', marginTop: '0.25rem' }}>${data.format}</div>
               </div>
               <div className="spec-pill-box">
-                <div className="mono-tag" style=${{ color: 'var(--cream-muted)' }}>Color Temp</div>
-                <div style=${{ fontWeight: 700, fontSize: '1.1rem', marginTop: '0.25rem' }}>${data.temp}</div>
+                <div className="mono-tag" style=${{ color: 'var(--cream-muted)' }}>Application</div>
+                <div style=${{ fontWeight: 700, fontSize: '1.05rem', marginTop: '0.25rem' }}>${data.app}</div>
               </div>
               <div className="spec-pill-box">
-                <div className="mono-tag" style=${{ color: 'var(--cream-muted)' }}>Tone Curve</div>
-                <div style=${{ fontWeight: 700, fontSize: '1.1rem', marginTop: '0.25rem' }}>${data.curve}</div>
+                <div className="mono-tag" style=${{ color: 'var(--cream-muted)' }}>Modified</div>
+                <div style=${{ fontWeight: 700, fontSize: '1.05rem', marginTop: '0.25rem' }}>${data.modified}</div>
               </div>
             </div>
 
-            ${showTech && html`
-              <div className="spec-pill-box" style=${{ marginBottom: '1.25rem', borderColor: 'rgba(0,229,255,0.35)' }}>
-                <div className="mono-tag" style=${{ color: 'var(--neon-cyan)', marginBottom: '0.4rem' }}>Technical Pipeline & Compatibility</div>
-                <p style=${{ fontSize: '0.92rem', color: 'var(--cream-muted)' }}>
-                  ${data.tech} Compatible with DaVinci Resolve, Adobe Premiere Pro, After Effects, and Final Cut Pro (.CUBE 65x65x65).
-                </p>
-              </div>
-            `}
-
             <div className="hero-actions-row">
               <button className="btn-pill btn-primary-cream" onClick=${() => onRequestLut(data)}>
-                <i className="bx bx-credit-card"></i> Pay / Get LUT (${data.price})
+                <i className="bx bx-credit-card"></i> Pay / Get CC (${formatPrice(data.priceUsd, currency)})
               </button>
-              <button className="btn-pill btn-glass" onClick=${() => setShowTech(!showTech)}>
-                <i className="bx bx-info-circle"></i> ${showTech ? 'Hide Technical Specs' : 'Know More'}
-              </button>
+              <select
+                className="currency-select"
+                value=${currency}
+                onChange=${(e) => onChangeCurrency(e.target.value)}
+                aria-label="Select Currency"
+              >
+                ${Object.entries(CURRENCY_RATES).map(([code, cfg]) => html`
+                  <option key=${code} value=${code}>${cfg.label}</option>
+                `)}
+              </select>
             </div>
           </div>
         `}
 
         ${type === 'reel' && html`
           <div>
-            <div className="video-preview-box" style=${{ height: '280px', marginBottom: '1.25rem' }}>
-              <${ProceduralReelCanvas} mode=${data.mode} accent=${data.accent} isPlaying=${isPlaying} />
-              <button
-                className="video-play-pill"
-                style=${{ cursor: 'pointer' }}
-                onClick=${() => setIsPlaying(!isPlaying)}
-              >
-                <i className=${`bx ${isPlaying ? 'bx-pause' : 'bx-play'}`}></i>
-                ${isPlaying ? 'PAUSE PREVIEW' : 'PLAY PREVIEW'}
-              </button>
+            <div
+              className="video-preview-box"
+              style=${{
+                aspectRatio: videoRatio,
+                width: 'auto',
+                maxWidth: '100%',
+                height: 'auto',
+                maxHeight: '58vh',
+                margin: '0 auto 1.25rem',
+                background: '#000'
+              }}
+            >
+              <video
+                ref=${modalVideoRef}
+                src=${data.videoSrc}
+                autoPlay
+                loop
+                playsInline
+                onLoadedMetadata=${(e) => {
+                  const v = e.target;
+                  if (v.videoWidth && v.videoHeight) {
+                    setVideoRatio(`${v.videoWidth} / ${v.videoHeight}`);
+                  }
+                }}
+                style=${{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  display: 'block'
+                }}
+              />
+              <div style=${{ position: 'absolute', bottom: '0.75rem', right: '0.75rem', display: 'flex', gap: '0.5rem', zIndex: 5 }}>
+                <button
+                  className="video-play-pill"
+                  style=${{ position: 'static', cursor: 'pointer' }}
+                  onClick=${togglePlay}
+                >
+                  <i className=${`bx ${isPlaying ? 'bx-pause' : 'bx-play'}`}></i>
+                  ${isPlaying ? 'PAUSE PREVIEW' : 'PLAY PREVIEW'}
+                </button>
+                <button
+                  className="video-play-pill"
+                  style=${{ position: 'static', cursor: 'pointer', padding: '0.35rem 0.65rem' }}
+                  onClick=${toggleMute}
+                  aria-label=${isMuted ? 'Unmute' : 'Mute'}
+                  title=${isMuted ? 'Unmute Audio' : 'Mute Audio'}
+                >
+                  <i className=${`bx ${isMuted ? 'bx-volume-mute' : 'bx-volume-full'}`} style=${{ fontSize: '0.95rem' }}></i>
+                </button>
+              </div>
             </div>
-            <p className="thin-lead" style=${{ fontSize: '1rem', marginBottom: '1rem' }}>${data.desc}</p>
-            <p style=${{ fontSize: '0.9rem', color: 'var(--cream-muted)', marginBottom: '1.25rem' }}>${data.notes}</p>
-            <div className="spec-grid-4">
-              <div className="spec-pill-box"><div className="mono-tag">Frame Rate</div><div style=${{ fontWeight: 700 }}>${data.fps}</div></div>
-              <div className="spec-pill-box"><div className="mono-tag">Software</div><div style=${{ fontWeight: 700 }}>${data.software}</div></div>
-              <div className="spec-pill-box"><div className="mono-tag">Duration</div><div style=${{ fontWeight: 700 }}>${data.duration}</div></div>
-              <div className="spec-pill-box"><div className="mono-tag">Codec</div><div style=${{ fontWeight: 700 }}>${data.codec}</div></div>
-            </div>
+            <p className="thin-lead" style=${{ fontSize: '1rem', marginBottom: '0.5rem' }}>${data.desc}</p>
+            <p style=${{ fontSize: '0.9rem', color: 'var(--cream-muted)' }}>${data.notes}</p>
           </div>
         `}
 
@@ -1146,6 +1190,7 @@ function App() {
   const [progress, setProgress] = useState(0);
   const [activeSection, setActiveSection] = useState('HOME');
   const [modalState, setModalState] = useState({ data: null, type: null });
+  const [currency, setCurrency] = useState('USD');
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [contactSubject, setContactSubject] = useState('');
   const lenisRef = useRef(null);
@@ -1188,55 +1233,25 @@ function App() {
     };
   }, []);
 
-  // Initialize Lenis Smooth Scroll + GSAP ScrollTrigger Animations
+  // Native Compositor Smooth Scrolling + Lightweight IntersectionObserver Reveals
   useEffect(() => {
     if (loading) return;
+    window.scrollTo(0, 0);
 
-    const lenis = new Lenis({
-      duration: 1.25,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true
-    });
-    lenisRef.current = lenis;
-
-    gsap.registerPlugin(ScrollTrigger);
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const tickerFn = (time) => lenis.raf(time * 1000);
-    gsap.ticker.add(tickerFn);
-    gsap.ticker.lagSmoothing(0);
-
-    // Hero entrance
-    gsap.from('.hero-anim', {
-      y: 40,
-      opacity: 0,
-      duration: 0.9,
-      stagger: 0.12,
-      ease: 'power3.out'
-    });
-
-    // Cutout Sticker Subtle Parallax
-    gsap.to('.cutout-layer-sticker', {
-      yPercent: 6,
-      scale: 1.03,
-      ease: 'none',
-      scrollTrigger: { trigger: '.hero-cutout-stage', start: 'top bottom', end: 'bottom top', scrub: true }
-    });
-
-    // Section scroll reveals
-    gsap.utils.toArray('.scroll-reveal').forEach((el) => {
-      gsap.from(el, {
-        y: 45,
-        opacity: 0,
-        duration: 0.85,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 85%',
-          once: true
-        }
-      });
-    });
+    // Lightweight GPU-only scroll reveals (zero scroll-thread jank)
+    const revealEls = document.querySelectorAll('.scroll-reveal');
+    const revealObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            revealObs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+    );
+    revealEls.forEach((el) => revealObs.observe(el));
 
     // Section Breadcrumb Observer
     const sections = [
@@ -1271,9 +1286,8 @@ function App() {
     window.addEventListener('scroll', onScrollTopCheck, { passive: true });
 
     return () => {
-      gsap.ticker.remove(tickerFn);
       window.removeEventListener('scroll', onScrollTopCheck);
-      lenis.destroy();
+      revealObs.disconnect();
       observer.disconnect();
     };
   }, [loading]);
@@ -1298,7 +1312,7 @@ function App() {
     }
     const el = document.getElementById(id);
     if (el) {
-      const y = el.getBoundingClientRect().top + window.scrollY - 80;
+      const y = el.getBoundingClientRect().top + window.scrollY - 12;
       if (lenisRef.current) {
         lenisRef.current.scrollTo(y, { duration: 1.0 });
       } else {
@@ -1308,11 +1322,12 @@ function App() {
   };
 
   const handleRequestLut = (lut) => {
+    const formatted = formatPrice(lut.priceUsd, currency);
     setModalState({ data: null, type: null });
-    setContactSubject(`LUT Order / Inquiry: ${lut.name} (${lut.code} - ${lut.price})`);
+    setContactSubject(`CC Preset Order: ${lut.name} (${lut.code} - ${formatted})`);
     setFormState((prev) => ({
       ...prev,
-      message: `Hi Sri Harsha, I would like to purchase / learn more about the "${lut.name}" (${lut.code}) color grade LUT (${lut.price}).`
+      message: `Hi Sri Harsha, I would like to purchase the "${lut.name}" (${lut.code}) After Effects .ffx Color Correction preset (${formatted}).`
     }));
     setTimeout(() => scrollToSection('contact'), 150);
   };
@@ -1375,9 +1390,15 @@ function App() {
       <!-- Preloader -->
       ${loading && html`
         <div className="preloader">
-          <div className="preloader-word">Wanna Know About me?</div>
+          <div className="preloader-text-stack">
+            <div className=${`preloader-word ${progress >= 50 ? 'shifted' : ''}`}>Wanna Know About me?</div>
+            <div className=${`preloader-subword ${progress >= 50 ? 'visible' : ''}`}>Come Lets meet !</div>
+          </div>
           <div className="preloader-bar-wrap">
-            <div className="preloader-bar-fill" style=${{ width: `${progress}%` }}></div>
+            <div
+              className=${`preloader-bar-fill ${progress >= 75 ? 'is-green' : ''}`}
+              style=${{ width: `${progress}%` }}
+            ></div>
           </div>
           <div className="preloader-counter">AUTHORIZING TO ENTRY // ${String(progress).padStart(3, '0')}%</div>
         </div>
@@ -1387,18 +1408,20 @@ function App() {
       <div className="top-chrome">
         <nav className="floating-nav">
           <button className="brand-chip" onClick=${() => scrollToSection('home')}>
-            <span className="brand-dot"></span>
-            <span>SRI HARSHA</span>
+            <span className="nav-brand-lockup">
+              <span className="nav-my-runethia">My</span>
+              <span className="nav-portfolio-text">PORTFOLIO</span>
+            </span>
           </button>
           <div className="nav-pills">
             ${[
-              ['home', 'Home'],
-              ['studies', 'Studies'],
-              ['career', 'Tech'],
-              ['editing', 'Editing Chamber'],
-              ['color', 'Color Grades'],
-              ['contact', 'Contact']
-            ].map(([id, label]) => html`
+      ['home', 'Home'],
+      ['studies', 'Studies'],
+      ['career', 'Tech'],
+      ['editing', 'Editing Chamber'],
+      ['color', 'Color Grades'],
+      ['contact', 'Contact']
+    ].map(([id, label]) => html`
               <button
                 key=${id}
                 className=${`nav-pill-btn ${activeSection.startsWith(label.toUpperCase().split(' ')[0]) ? 'active' : ''}`}
@@ -1430,29 +1453,8 @@ function App() {
             <div className="glow-card hero-cutout-stage hero-anim">
               <div className="hero-left-block">
                 <div className="hero-portfolio-wrap">
-                  <!-- Identical single continuous calligraphy path behind P -->
-                  <svg className="my-calligraphy my-calligraphy-behind" viewBox="0 0 200 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path
-                      d="M14 70 C20 40, 28 16, 34 14 C40 12, 44 42, 50 54 C56 42, 64 14, 72 12 C78 11, 72 48, 78 58 C84 66, 94 50, 98 34 C96 52, 104 58, 112 44 C115 38, 118 30, 120 28 C124 52, 122 86, 102 94 C86 100, 74 88, 52 88 C34 88, 18 92, 6 98"
-                      stroke="currentColor"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-
+                  <span className="hero-my-runethia">My</span>
                   <div className="hero-portfolio-filled">PORTFOLIO</div>
-
-                  <!-- Identical path in front, clipped cleanly around P's right bowl -->
-                  <svg className="my-calligraphy my-calligraphy-front" viewBox="0 0 200 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path
-                      d="M14 70 C20 40, 28 16, 34 14 C40 12, 44 42, 50 54 C56 42, 64 14, 72 12 C78 11, 72 48, 78 58 C84 66, 94 50, 98 34 C96 52, 104 58, 112 44 C115 38, 118 30, 120 28 C124 52, 122 86, 102 94 C86 100, 74 88, 52 88 C34 88, 18 92, 6 98"
-                      stroke="currentColor"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
                 </div>
                 <h1 className="hero-full-name">DASARI SRI HARSHA VARDHAN</h1>
               </div>
@@ -1465,7 +1467,7 @@ function App() {
             <div className="hero-bottom-grid hero-anim">
               <div className="glow-card hero-bio-card">
                 <p className="thin-lead" style=${{ fontSize: '1.05rem' }}>
-                  Computer Science engineer (B.Tech CGPA 8.64) blending <strong style=${{ color: 'var(--cream)', fontWeight: 600 }}>React, AWS Cloud/DevOps, & Cyber Security</strong> with high-retention <strong style=${{ color: 'var(--cream)', fontWeight: 600 }}>Video Editing, Motion Graphics, and Cinema Color Grading</strong>.
+                  Computer Science engineer (B.Tech CGPA 8.64) blending <strong style=${{ color: 'var(--cream)', fontWeight: 600 }}>Web Development & AWS Cloud/DevOps</strong> with high-retention <strong style=${{ color: 'var(--cream)', fontWeight: 600 }}>Adobe Premiere Pro, Adobe After Effects, Topaz Video AI & 4K Color Corrections</strong>.
                 </p>
                 <div className="hero-actions-row">
                   <button className="btn-pill btn-primary-cream" onClick=${() => scrollToSection('editing')}>
@@ -1489,8 +1491,8 @@ function App() {
                   <div className="stat-label">B.Tech CSE CGPA</div>
                 </div>
                 <div className="stat-box">
-                  <div className="stat-value">12+</div>
-                  <div className="stat-label">Cinema LUT Grades</div>
+                  <div className="stat-value">8+</div>
+                  <div className="stat-label">4K Color Corrections</div>
                 </div>
                 <div className="stat-box">
                   <div className="stat-value">2</div>
@@ -1498,7 +1500,7 @@ function App() {
                 </div>
                 <div className="stat-box">
                   <div className="stat-value">60FPS</div>
-                  <div className="stat-label">VFX & Motion Reels</div>
+                  <div className="stat-label">Topaz AI & VFX Reels</div>
                 </div>
               </div>
             </div>
@@ -1509,13 +1511,13 @@ function App() {
         <div className="marquee-strip">
           <div className="marquee-track">
             ${[...Array(2)].flatMap((_, dup) =>
-              ['WEB DEVELOPMENT', 'CLOUD & DEVOPS (AWS)', 'CYBER SECURITY', 'VIDEO EDITING', 'MOTION GRAPHICS', 'COLOR GRADING', 'REACT & GSAP'].map((txt, idx) => html`
+      ['WEB DEVELOPMENT', 'CLOUD & DEVOPS (AWS)', 'REEL CREATOR', 'VIDEO EDITING', 'ADOBE PREMIERE PRO', 'ADOBE AFTER EFFECTS', 'TOPAZ VIDEO AI', '4K COLOR CORRECTIONS'].map((txt, idx) => html`
                 <div key=${`${dup}-${idx}`} className="marquee-item">
                   <span>${txt}</span>
                   <span className="marquee-star">*</span>
                 </div>
               `)
-            )}
+    )}
           </div>
         </div>
 
@@ -1562,7 +1564,7 @@ function App() {
                 <h2 className="section-big-title">TECH & <span className="stretched-inline">WORK</span></h2>
               </div>
               <p className="thin-lead" style=${{ maxWidth: '420px' }}>
-                Production internships in JavaScript & AWS Cloud/DevOps alongside AI & Cyber Security engineering projects.
+                Production internships in JavaScript & AWS Cloud/DevOps alongside AI & Web Engineering projects.
               </p>
             </div>
 
@@ -1596,7 +1598,7 @@ function App() {
                 <h2 className="section-big-title">EDITING <span className="stretched-inline">CHAMBER</span></h2>
               </div>
               <p className="thin-lead" style=${{ maxWidth: '440px' }}>
-                Interactive video previews barrel from my editing career—motion graphics, ink reveals, speed ramps, and VFX. Click any front reel to launch the Screening Room.
+                Interactive video previews barrel from my editing career—Adobe Premiere Pro, Adobe After Effects, Topaz Video AI, ink reveals, speed ramps, and VFX. Click any front reel to launch the Screening Room.
               </p>
             </div>
 
@@ -1607,7 +1609,7 @@ function App() {
                 renderItemBody=${(item, isFront) => html`
                   <div>
                     <div className="video-preview-box">
-                      <${ProceduralReelCanvas} mode=${item.mode} accent=${item.accent} isPlaying=${isFront} />
+                      <${VideoReelPreview} src=${item.videoSrc} isPlaying=${isFront} />
                       <div className="video-play-pill">
                         <i className="bx bx-play-circle"></i> ${item.fps}
                       </div>
@@ -1625,17 +1627,29 @@ function App() {
           </div>
         </section>
 
-        <!-- ================= COLOR CORRECTIONS: STRICT 3x4 GRID ================= -->
+        <!-- ================= COLOR CORRECTIONS: GRID  ================= -->
         <section id="color" className="section-block">
           <div className="container">
             <div className="section-header-row scroll-reveal">
               <div>
-                <div className="section-kicker"><i className="bx bx-slider-alt"></i> 04 // DaVinci & LUTs</div>
+                <div className="section-kicker"><i className="bx bx-slider-alt"></i> 04 // Premium Color Grading CC</div>
                 <h2 className="section-big-title">COLOR <span className="stretched-inline">CORRECTIONS</span></h2>
               </div>
-              <p className="thin-lead" style=${{ maxWidth: '440px' }}>
-                12 custom cinema color grades arranged in a 3×4 studio grid. Click any grade card to open its interactive Before/After mini-page with Pay & Know More actions.
-              </p>
+              <div style=${{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.85rem' }}>
+                <p className="thin-lead" style=${{ maxWidth: '440px', textAlign: 'right' }}>
+                  My Cinematic Premium 4K Color Corrections (.ffx After Effects Presets). Click any card to compare Raw vs Graded and purchase.
+                </p>
+                <select
+                  className="currency-select"
+                  value=${currency}
+                  onChange=${(e) => setCurrency(e.target.value)}
+                  aria-label="Select Currency"
+                >
+                  ${Object.entries(CURRENCY_RATES).map(([code, cfg]) => html`
+                    <option key=${code} value=${code}>Currency: ${cfg.label}</option>
+                  `)}
+                </select>
+              </div>
             </div>
 
             <div className="color-grid-3x4">
@@ -1649,15 +1663,17 @@ function App() {
                   onClick=${() => setModalState({ data: lut, type: 'color' })}
                 >
                   <div className="color-swatch-frame">
-                    <div
+                    <img
+                      src="./assets/cc-raw-clip.jpg"
+                      alt=${lut.name}
                       className="color-swatch-art"
-                      style=${{ background: lut.bgGradient, filter: lut.filterCss }}
-                    ></div>
-                    <span className="color-grade-code">${lut.code} • ${lut.tag}</span>
+                      style=${{ width: '100%', height: '100%', objectFit: 'cover', filter: lut.filterCss }}
+                    />
+                    <span className="color-grade-code">${lut.code} • ${lut.fileSize}</span>
                   </div>
                   <div className="color-card-meta">
                     <div className="color-card-title">${lut.name}</div>
-                    <span className="mono-tag" style=${{ color: 'var(--neon-emerald)' }}>${lut.price}</span>
+                    <span className="mono-tag" style=${{ color: 'var(--neon-emerald)' }}>${formatPrice(lut.priceUsd, currency)}</span>
                   </div>
                   <div className="color-card-sub">${lut.desc}</div>
                 </${motion.div}>
@@ -1797,18 +1813,20 @@ function App() {
         <!-- Footer -->
         <footer className="site-footer">
           <div className="container footer-inner">
-            <div className="stretched-display" style=${{ fontSize: '2.2rem' }}>SRI HARSHA VARDHAN</div>
+            <div className="stretched-display" style=${{ fontSize: '2.2rem' }}>DASARI SRI HARSHA VARDHAN</div>
             <div className="mono-tag" style=${{ color: 'var(--cream-muted)' }}>
-              © 2026 DASARI SRI HARSHA VARDHAN • REACT + GSAP + LENIS
+               © 2026 All rights reserved to only me 
             </div>
           </div>
-        </footer>
-      </main>
+        </footer>   
+      </main>               
 
       <!-- Expanded Mini-Page / Modal -->
       <${ExpandedModal}
         data=${modalState.data}
         type=${modalState.type}
+        currency=${currency}
+        onChangeCurrency=${setCurrency}
         onClose=${() => setModalState({ data: null, type: null })}
         onRequestLut=${handleRequestLut}
       />

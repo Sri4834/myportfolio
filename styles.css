@@ -4,6 +4,14 @@
    Mouse Spotlight & Interactive Matrix, 3D Cylindrical Barrels, Neon Border Glow
    ========================================================================== */
 
+@font-face {
+  font-family: 'Runethia';
+  src: url('./assets/Runethia.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg-obsidian: #050507;
   --bg-surface: rgba(14, 14, 18, 0.72);
@@ -28,7 +36,7 @@
   --font-heavy: 'Montserrat', sans-serif;
   --font-body: 'Inter', -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --font-script: 'Satisfy', cursive;
+  --font-script: 'Runethia', 'Satisfy', cursive;
 }
 
 *,
@@ -43,7 +51,19 @@ html {
   font-size: 16px;
   background-color: var(--bg-obsidian);
   color: var(--cream);
-  scroll-behavior: auto; /* Handled by Lenis */
+  scroll-behavior: smooth;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 body {
@@ -59,6 +79,13 @@ body {
 ::selection {
   background: var(--neon-crimson);
   color: #fff;
+}
+
+img,
+canvas {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* Custom Scrollbar */
@@ -129,9 +156,9 @@ body {
   pointer-events: none;
   z-index: 2;
   background: radial-gradient(
-    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(255, 46, 76, 0.09),
-    rgba(0, 229, 255, 0.04) 40%,
+    120px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 46, 76, 0.1),
+    rgba(236, 234, 226, 0.045) 42%,
     transparent 70%
   );
   transition: opacity 0.3s ease;
@@ -173,6 +200,15 @@ body {
   gap: 1.5rem;
 }
 
+.preloader-text-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 4.5rem;
+}
+
 .preloader-word {
   font-family: var(--font-heavy);
   font-weight: 700;
@@ -182,6 +218,31 @@ body {
   line-height: 1.2;
   text-align: center;
   padding: 0 1.5rem;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+}
+
+.preloader-word.shifted {
+  transform: translateY(-18px);
+  opacity: 0.78;
+}
+
+.preloader-subword {
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  font-size: clamp(1.25rem, 2.8vw, 2rem);
+  color: var(--neon-emerald);
+  letter-spacing: 0.05em;
+  text-align: center;
+  opacity: 0;
+  filter: blur(12px);
+  transform: translateY(14px);
+  transition: opacity 0.8s ease, filter 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.preloader-subword.visible {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(-6px);
 }
 
 .preloader-bar-wrap {
@@ -195,10 +256,15 @@ body {
 .preloader-bar-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #00c875, var(--neon-emerald));
-  box-shadow: 0 0 14px rgba(0, 255, 163, 0.55);
+  background: var(--cream);
+  box-shadow: 0 0 12px rgba(236, 234, 226, 0.45);
   border-radius: 999px;
-  transition: width 0.08s linear;
+  transition: width 0.08s linear, background 0.9s ease, box-shadow 0.9s ease;
+}
+
+.preloader-bar-fill.is-green {
+  background: linear-gradient(90deg, #00c875, var(--neon-emerald));
+  box-shadow: 0 0 16px rgba(0, 255, 163, 0.65);
 }
 
 .preloader-counter {
@@ -238,25 +304,54 @@ body {
   border-radius: var(--radius-pill);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
   pointer-events: auto;
+  overflow: visible;
 }
 
 .brand-chip {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.45rem 0.9rem;
+  padding: 0.45rem 1rem;
   border-radius: var(--radius-pill);
   background: rgba(255, 46, 76, 0.14);
   border: 1px solid rgba(255, 46, 76, 0.35);
   color: var(--cream);
-  font-family: var(--font-heavy);
-  font-weight: 900;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
+  overflow: visible;
+}
+
+.nav-brand-lockup {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: visible;
+}
+
+.nav-my-runethia {
+  position: absolute;
+  top: -0.78em;
+  left: -0.48em;
+  z-index: 5;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--neon-crimson);
+  transform: rotate(-25deg);
+  pointer-events: none;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.nav-portfolio-text {
+  font-family: var(--font-stretched);
+  font-size: 1.15rem;
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: var(--cream);
+  transform: scaleY(1.15);
+  display: inline-block;
 }
 
 .brand-dot {
@@ -360,9 +455,9 @@ body {
   border-radius: inherit;
   padding: 1.5px;
   background: radial-gradient(
-    320px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
-    var(--glow-color, rgba(0, 229, 255, 0.95)),
-    rgba(255, 46, 76, 0.55) 35%,
+    120px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+    rgba(236, 234, 226, 0.95),
+    rgba(255, 46, 76, 0.72) 38%,
     transparent 70%
   );
   -webkit-mask:
@@ -383,7 +478,7 @@ body {
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    360px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+    120px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
     rgba(255, 255, 255, 0.055),
     transparent 65%
   );
@@ -448,7 +543,7 @@ body {
 }
 
 .section-block {
-  padding: 7.5rem 0 2.5rem;
+  padding: 4.5rem 0 2rem;
   position: relative;
 }
 
@@ -457,7 +552,7 @@ body {
   align-items: flex-end;
   justify-content: space-between;
   gap: 2rem;
-  margin-bottom: 3rem;
+  margin-bottom: 1.5rem;
   flex-wrap: wrap;
 }
 
@@ -469,7 +564,7 @@ body {
   border-radius: var(--radius-pill);
   background: rgba(255, 46, 76, 0.12);
   border: 1px solid rgba(255, 46, 76, 0.32);
-  color: var(--neon-crimson);
+  color: #ffffff;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.16em;
@@ -565,14 +660,14 @@ body {
   position: relative;
   width: fit-content;
   max-width: 100%;
-  min-height: clamp(300px, 42vh, 420px);
+  min-height: clamp(280px, 38vh, 390px);
   border-radius: var(--radius-outer);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: clamp(2rem, 4.5vw, 4rem);
   overflow: hidden;
-  padding: 2.25rem 3.25rem;
+  padding: 2rem 3.25rem;
   margin: 0.5rem auto 0;
 }
 
@@ -581,8 +676,8 @@ body {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 1.35rem;
-  padding-top: 4rem;
+  gap: 1.25rem;
+  padding-top: 1.8rem;
   z-index: 2;
 }
 
@@ -591,28 +686,21 @@ body {
   display: inline-block;
 }
 
-.my-calligraphy {
+.hero-my-runethia {
   position: absolute;
-  top: -1.16em;
-  left: -0.78em;
-  width: 2.35em;
-  height: 1.54em;
-  font-size: clamp(2.8rem, 5.6vw, 4.8rem);
+  top: -0.60em;
+  left: -0.64em;
+  z-index: 3;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(3.2rem, 6.2vw, 5.4rem);
+  line-height: 1;
+  letter-spacing: 0;
   color: var(--neon-crimson);
-  transform: rotate(-18deg);
+  transform: rotate(-30deg);
   pointer-events: none;
   user-select: none;
-  overflow: visible;
-  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.75));
-}
-
-.my-calligraphy-behind {
-  z-index: 1;
-}
-
-.my-calligraphy-front {
-  z-index: 3;
-  clip-path: polygon(0% 0%, 100% 0%, 100% 42%, 44% 42%, 44% 100%, 0% 100%);
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
 }
 
 .hero-portfolio-filled {
@@ -808,8 +896,8 @@ body {
 
 .barrel-wrapper {
   position: relative;
-  margin: 3.25rem auto 0.5rem;
-  padding: 2.5rem 0 1rem;
+  margin: 0.75rem auto 0;
+  padding: 0.75rem 0 0.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -869,7 +957,8 @@ body {
 .barrel-stage {
   position: relative;
   width: 100%;
-  height: 430px;
+  height: 385px;
+  margin-top: 1.5rem;
   perspective: 1600px;
   display: flex;
   align-items: center;
@@ -887,7 +976,7 @@ body {
 .barrel-cylinder {
   position: relative;
   width: 340px;
-  height: 370px;
+  height: 345px;
   transform-style: preserve-3d;
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -958,7 +1047,7 @@ body {
   display: flex;
   justify-content: center;
   gap: 0.5rem;
-  margin-top: 1.25rem;
+  margin-top: 2.25rem;
 }
 
 .barrel-dot {
@@ -1240,6 +1329,36 @@ body {
   padding: 0.85rem 1rem;
 }
 
+/* Theme-Styled Currency Dropdown */
+.currency-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.65rem 2.2rem 0.65rem 1rem;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 16, 22, 0.92)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23eceae2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")
+    no-repeat right 0.85rem center;
+  border: 1px solid rgba(236, 234, 226, 0.22);
+  color: var(--cream);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.currency-select:hover,
+.currency-select:focus {
+  border-color: var(--neon-crimson);
+  box-shadow: 0 0 0 3px rgba(255, 46, 76, 0.16);
+}
+
+.currency-select option {
+  background: #0c0c12;
+  color: var(--cream);
+}
+
 /* ==========================================================================
    CONTACT SECTION (WORKING EMAIL + ROUNDED CONTAINERS)
    ========================================================================== */
@@ -1404,6 +1523,12 @@ body {
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
+
+@media (min-width: 1025px) {
+  html {
+    font-size: 12.5px;
+  }
+}
 
 @media (max-width: 1024px) {
   .hero-cutout-stage {
