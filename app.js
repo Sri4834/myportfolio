@@ -664,7 +664,7 @@ function CutoutSticker({ className }) {
   return html`
     <img
       src="./assets/ai-me-cutout.png"
-      alt="Dasari Sri Harsha Vardhan"
+      alt="D Sri Harsha"
       className=${className}
     />
   `;
@@ -1441,7 +1441,7 @@ function App() {
                   <span className="hero-my-runethia">My</span>
                   <div className="hero-portfolio-filled">PORTFOLIO</div>
                 </div>
-                <h1 className="hero-full-name">DASARI SRI HARSHA VARDHAN</h1>
+                <h1 className="hero-full-name">D Sri Harsha</h1>
               </div>
 
               <div className="cutout-layer-sticker">
@@ -1798,7 +1798,7 @@ function App() {
         <!-- Footer -->
         <footer className="site-footer">
           <div className="container footer-inner">
-            <div className="stretched-display" style=${{ fontSize: '2.2rem' }}>DASARI SRI HARSHA VARDHAN</div>
+            <div className="stretched-display" style=${{ fontSize: '2.2rem' }}>D Sri Harsha</div>
             <div className="mono-tag" style=${{ color: 'var(--cream-muted)' }}>
                © 2026 All rights reserved to only me 
             </div>
